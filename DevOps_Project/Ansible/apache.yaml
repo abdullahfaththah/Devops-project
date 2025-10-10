@@ -1,0 +1,35 @@
+- name: Setup Apache Webserver
+  hosts: all
+  become: yes
+  remote_user: ec2-user
+  gather_facts: true
+  vars:
+    ansible_ssh_private_key_file: "/etc/ansible/devops.pem"
+  tasks:
+    - name: Install httpd and php packages
+      package:
+        name:
+          - httpd
+          - php
+        state: present
+
+    - name: Copy code from GitHub
+      get_url:
+        url: https://github.com/abdullahfaththah/portfollio-webpage.git
+        dest: /var/www/html/index.php
+
+    - name: Start httpd services
+      service:
+        name: httpd
+        state: started
+
+    - name: Yum Install Packages
+      yum:
+        name: wget
+        state: latest
+
+    - name: Install Terraform
+      unarchive:
+        src: https://releases.hashicorp.com/terraform/0.9.1/terraform_0.9.1_linux_amd64.zip
+        dest: /usr/bin
+        remote_src: True
